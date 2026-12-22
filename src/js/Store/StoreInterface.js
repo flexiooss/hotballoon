@@ -21,21 +21,21 @@ export class StoreInterface extends listenableInterface(){
    * @return {(Symbol|string)}
    */
   storeId() {
-    NotOverrideException.FROM_INTERFACE('StoreInterface')
+    throw NotOverrideException.FROM_INTERFACE('StoreInterface')
   }
 
   /**
    * @return {string}
    */
   changedEventName() {
-    NotOverrideException.FROM_INTERFACE('StoreInterface')
+    throw NotOverrideException.FROM_INTERFACE('StoreInterface')
   }
 
   /**
    * @return {string}
    */
   removedEventName() {
-    NotOverrideException.FROM_INTERFACE('StoreInterface')
+    throw NotOverrideException.FROM_INTERFACE('StoreInterface')
   }
 
   /**
@@ -43,7 +43,7 @@ export class StoreInterface extends listenableInterface(){
    * @return {String} token
    */
   subscribe(orderedEventListenerConfig) {
-    NotOverrideException.FROM_INTERFACE('StoreInterface')
+    throw NotOverrideException.FROM_INTERFACE('StoreInterface')
   }
 
   /**
@@ -51,14 +51,14 @@ export class StoreInterface extends listenableInterface(){
    * @param {String} token
    */
   unSubscribe(event, token) {
-    NotOverrideException.FROM_INTERFACE('StoreInterface')
+    throw NotOverrideException.FROM_INTERFACE('StoreInterface')
   }
 
   /**
    * @param {(string|Symbol)} token
    */
   stopListenChanged(token) {
-    NotOverrideException.FROM_INTERFACE('StoreInterface')
+    throw NotOverrideException.FROM_INTERFACE('StoreInterface')
   }
 
   /**
@@ -66,35 +66,35 @@ export class StoreInterface extends listenableInterface(){
    * @return {ListenedStore}
    */
   listenRemoved(orderedEventListenerConfig) {
-    NotOverrideException.FROM_INTERFACE('StoreInterface')
+    throw NotOverrideException.FROM_INTERFACE('StoreInterface')
   }
 
   /**
    * @param {(string|Symbol)} token
    */
   stopListenRemoved(token) {
-    NotOverrideException.FROM_INTERFACE('StoreInterface')
+    throw NotOverrideException.FROM_INTERFACE('StoreInterface')
   }
 
   /**
    * @returns {StoreState<TYPE>|Promise<StoreState<TYPE>>} state frozen
    */
   state() {
-    NotOverrideException.FROM_INTERFACE('StoreInterface')
+    throw NotOverrideException.FROM_INTERFACE('StoreInterface')
   }
 
   /**
    * @returns {Promise<StoreState<TYPE>>}
    */
   async asyncState() {
-    NotOverrideException.FROM_INTERFACE('StoreInterface')
+    throw NotOverrideException.FROM_INTERFACE('StoreInterface')
   }
 
   /**
    * @return {TYPE.}
    */
   __type__() {
-    NotOverrideException.FROM_INTERFACE('StoreInterface')
+    throw NotOverrideException.FROM_INTERFACE('StoreInterface')
   }
 
   /**
@@ -103,7 +103,7 @@ export class StoreInterface extends listenableInterface(){
    * @return {boolean}
    */
   isTypeOf(constructor) {
-    NotOverrideException.FROM_INTERFACE('StoreInterface')
+    throw NotOverrideException.FROM_INTERFACE('StoreInterface')
   }
 
 }

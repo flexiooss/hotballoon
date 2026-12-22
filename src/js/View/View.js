@@ -138,7 +138,7 @@ export class View extends ViewContainerBase {
    * @abstract
    */
   template() {
-    NotOverrideException.FROM_ABSTRACT('Hotballoon/View::template()')
+    throw NotOverrideException.FROM_ABSTRACT('Hotballoon/View::template()')
   }
 
   /**
