@@ -34,10 +34,11 @@ export class LongTaskChopperTest extends TestCase {
         results.push(res)
       }
 
-      if (results.length === iterations) {
+      try {
+        assert.deepStrictEqual(results, this.expectedFibonacci(iterations), 'results should keep the tasks order')
         ok()
-      } else {
-        ko()
+      } catch (e) {
+        ko(e)
       }
     })
   }
@@ -64,14 +65,23 @@ export class LongTaskChopperTest extends TestCase {
       const runner = app.longTaskChopper().forTasks(...tasks)
       const results = await runner.exec()
       this.log(results, 'multi results')
-      if (results.length === iterations) {
+      try {
+        assert.deepStrictEqual(results, this.expectedFibonacci(iterations), 'results should keep the tasks order')
         ok()
-      } else {
-        ko()
+      } catch (e) {
+        ko(e)
       }
     })
   }
 
+
+  /**
+   * @param {number} count
+   * @return {number[]}
+   */
+  expectedFibonacci(count) {
+    return Array.from({length: count}, (value, index) => this.fibonacciExec(index))
+  }
 
   /**
    * @param {number} nbr
