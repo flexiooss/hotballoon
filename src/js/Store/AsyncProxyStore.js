@@ -190,8 +190,12 @@ export class AsyncProxyStore extends StoreBase {
       }
 
       timeout = setTimeout(() => {
-        resolve(clb.call(null));
-        abortSignal?.removeEventListener("abort", abortHandler);
+        const run = Promise.resolve(clb.call(null));
+        // An aborted run can still call shouldNotUpdate(): this must not block the newer run
+        run.finally(() => {
+          if (abortSignal?.aborted) this.shouldUpdate()
+        }).catch(() => {});
+        run.then(resolve, reject);
       }, 0);
 
       abortSignal?.addEventListener("abort", abortHandler);
