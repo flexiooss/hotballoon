@@ -65,6 +65,15 @@ export class TestProxyStoreFallback extends TestCase {
     assert.deepStrictEqual(proxy.state().data(), FALLBACK)
   }
 
+  async asyncTestAsyncInitialValueWithSyncThrow() {
+    const proxy = await this.#builder(new AsyncProxyStoreBuilder(), failOnZero)
+      .asyncInitialValue()
+      .fallback(FALLBACK)
+      .build()
+    await wait()
+    assert.deepStrictEqual(proxy.state().data(), FALLBACK)
+  }
+
   async asyncTestOnDemand() {
     const proxy = this.#builder(new OnDemandProxyStoreBuilder(), failOnZero).fallback(FALLBACK).build()
     await this.#assertFallbackThenRecovery(proxy, p => p.state().data())

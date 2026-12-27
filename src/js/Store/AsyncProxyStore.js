@@ -81,7 +81,7 @@ export class AsyncProxyStore extends StoreBase {
     if (asyncInitialValue) {
       this.#parentStore.asyncState()
         .then(state => {
-          this._mapper().call(null, state.data(), this).then(v => {
+          new Promise(resolve => resolve(this._mapper().call(null, state.data(), this))).then(v => {
             this.#initialData = v
             this.set(v)
           })

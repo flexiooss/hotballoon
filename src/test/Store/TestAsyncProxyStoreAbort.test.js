@@ -14,13 +14,13 @@ export class TestAsyncProxyStoreAbort extends TestCase {
   /**
    * Builds a proxy store (value 0), then starts a run A, aborted by a run B. Both runs are still pending.
    */
-  async #twoRuns() {
+  async #twoRuns(fallback = FALLBACK) {
     const store = new InMemoryStoreBuilder().type(FakeValueObject).initialData(value(0)).build()
     const runs = []
     const proxy = await new AsyncProxyStoreBuilder()
       .type(FakeValueObject)
       .store(store)
-      .fallback(FALLBACK)
+      .fallback(fallback)
       .mapper((data, proxyStore) => {
         if (data.a() === 0) return Promise.resolve(value(0))
         return new Promise((resolve, reject) => runs.push({resolve, reject, proxyStore}))
@@ -59,6 +59,17 @@ export class TestAsyncProxyStoreAbort extends TestCase {
     b.resolve(value(20))
     await wait()
     a.reject(new Error('old evaluation error'))
+    await wait()
+
+    assert.deepStrictEqual(proxy.state().data(), value(20))
+  }
+
+  async asyncTestOldResultNeverAppliesWithoutFallback() {
+    const {proxy, a, b} = await this.#twoRuns(null)
+
+    b.resolve(value(20))
+    await wait()
+    a.resolve(value(10))
     await wait()
 
     assert.deepStrictEqual(proxy.state().data(), value(20))
