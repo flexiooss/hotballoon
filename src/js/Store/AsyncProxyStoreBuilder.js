@@ -56,6 +56,7 @@ export class AsyncProxyStoreBuilder extends ProxyStoreBuilder {
    */
   async _buildProxyStoreConfig() {
     const id = this._uniqName()
+    const mapper = this._mapperWithFallback()
     /**
      * @type {?TYPE}
      */
@@ -85,7 +86,7 @@ export class AsyncProxyStoreBuilder extends ProxyStoreBuilder {
 
       do {
         invoked = parentInvoked
-        iniV = await this._mapper.call(null, (await this._store.asyncState()).data(), null)
+        iniV = await mapper.call(null, (await this._store.asyncState()).data(), null)
         iteration++
       } while (invoked !== parentInvoked && iteration <= this.#maxInitialMapping)
 
@@ -101,7 +102,7 @@ export class AsyncProxyStoreBuilder extends ProxyStoreBuilder {
         this._defaultChecker,
         this._validator
       ),
-      this._mapper,
+      mapper,
       new InMemoryStorage(
         this._type,
         new StoreState(

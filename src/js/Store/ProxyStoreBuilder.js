@@ -4,8 +4,9 @@ import {StoreState} from './StoreState.js'
 import {StoreTypeConfig} from './StoreTypeConfig.js'
 import {ProxyStore} from './ProxyStore.js'
 import {ProxyStoreConfig} from './ProxyStoreConfig.js'
-import {isNull} from '@flexio-oss/js-commons-bundle/assert/index.js'
+import {isFunction, isNull} from '@flexio-oss/js-commons-bundle/assert/index.js'
 import {AbstractStoreBuilder} from "./AbstractStoreBuilder.js";
+import {Logger} from '@flexio-oss/js-commons-bundle/hot-log/index.js'
 
 /**
  *
@@ -45,6 +46,11 @@ export class ProxyStoreBuilder extends AbstractStoreBuilder {
      * @protected
      */
     this._name = null
+    /**
+     * @type {?TYPE}
+     * @protected
+     */
+    this._fallback = null
   }
 
   /**
@@ -73,6 +79,38 @@ export class ProxyStoreBuilder extends AbstractStoreBuilder {
   mapper(mapper) {
     this._mapper = mapper
     return this
+  }
+
+  /**
+   * @param {TYPE} fallback Value of the proxy store when the mapper fails
+   * @return {this}
+   */
+  fallback(fallback) {
+    this._fallback = fallback
+    return this
+  }
+
+  /**
+   * @return {Function} the mapper, which gives the fallback instead of an error when there is one
+   * @protected
+   */
+  _mapperWithFallback() {
+    const mapper = this._mapper
+    const fallback = this._fallback
+    if (isNull(fallback)) return mapper
+
+    const recover = error => {
+      Logger.getLogger('ProxyStore', 'hotballoon.store.ProxyStore').error('mapping failed, fallback used', error)
+      return fallback
+    }
+    return (...args) => {
+      try {
+        const result = mapper.apply(null, args)
+        return isFunction(result?.then) ? result.then(null, recover) : result
+      } catch (error) {
+        return recover(error)
+      }
+    }
   }
 
   /**
@@ -108,7 +146,8 @@ export class ProxyStoreBuilder extends AbstractStoreBuilder {
   _buildProxyStoreConfig() {
     const id = this._uniqName()
     const data = this._store.state().data()
-    const initialData = this._mapper(data, null)
+    const mapper = this._mapperWithFallback()
+    const initialData = mapper(data, null)
     return new ProxyStoreConfig(
       id,
       initialData,
@@ -118,7 +157,7 @@ export class ProxyStoreBuilder extends AbstractStoreBuilder {
         this._defaultChecker,
         this._validator
       ),
-      this._mapper,
+      mapper,
       new InMemoryStorage(
         this._type,
         new StoreState(
