@@ -1,5 +1,6 @@
 /* global runTest */
 import {TestCase} from '@flexio-oss/code-altimeter-js'
+import {HotLog, hotLogTransporter} from '@flexio-oss/js-commons-bundle/hot-log/index.js'
 import {InMemoryStoreBuilder} from '../../js/Store/InMemoryStoreBuilder.js'
 import {ProxyStoreBuilder} from '../../js/Store/ProxyStoreBuilder.js'
 import {AsyncProxyStoreBuilder} from '../../js/Store/AsyncProxyStoreBuilder.js'
@@ -8,6 +9,16 @@ import {OnDemandAsyncProxyStoreBuilder} from '../../js/Store/OnDemandAsyncProxyS
 import {FakeValueObject, FakeValueObjectBuilder} from '../FakeValueObject.js'
 
 const assert = require('assert')
+
+const logs = []
+
+class MessagesTransporter extends hotLogTransporter(Object) {
+  commit(log) {
+    logs.push(`${log.message()}`)
+  }
+}
+
+HotLog.getHotLog().addTransporter(new MessagesTransporter())
 
 const value = a => new FakeValueObjectBuilder().a(a).build()
 const FALLBACK = value(-1)
@@ -84,6 +95,24 @@ export class TestProxyStoreFallback extends TestCase {
       .fallback(FALLBACK)
       .build()
     await this.#assertFallbackThenRecovery(proxy, async p => (await p.asyncState()).data())
+  }
+
+  async asyncTestFailureLogGivesTheStoreId() {
+    const proxy = this.#builder(new ProxyStoreBuilder(), failOnZero).fallback(FALLBACK).build()
+    await wait()
+
+    const failures = logs.filter(message => message.includes('mapping failed'))
+    assert.ok(failures.length > 0, 'the failure should be logged')
+    assert.ok(failures.some(message => message.includes(proxy.ID())), failures.join('\n'))
+  }
+
+  async asyncTestFallbackOfWrongTypeFailsAtBuild() {
+    const builder = type => this.#builder(type, failOnZero).fallback('not a FakeValueObject')
+
+    assert.throws(() => builder(new ProxyStoreBuilder()).build(), /fallback.*FakeValueObject/)
+    assert.throws(() => builder(new OnDemandProxyStoreBuilder()).build(), /fallback.*FakeValueObject/)
+    await assert.rejects(builder(new AsyncProxyStoreBuilder()).build(), /fallback.*FakeValueObject/)
+    await assert.rejects(builder(new OnDemandAsyncProxyStoreBuilder()).build(), /fallback.*FakeValueObject/)
   }
 
   async asyncTestWithoutFallbackBuildStillFails() {

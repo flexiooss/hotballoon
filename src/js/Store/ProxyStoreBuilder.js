@@ -4,7 +4,7 @@ import {StoreState} from './StoreState.js'
 import {StoreTypeConfig} from './StoreTypeConfig.js'
 import {ProxyStore} from './ProxyStore.js'
 import {ProxyStoreConfig} from './ProxyStoreConfig.js'
-import {isFunction, isNull} from '@flexio-oss/js-commons-bundle/assert/index.js'
+import {assertType, formatType, isFunction, isNull} from '@flexio-oss/js-commons-bundle/assert/index.js'
 import {AbstractStoreBuilder} from "./AbstractStoreBuilder.js";
 import {Logger} from '@flexio-oss/js-commons-bundle/hot-log/index.js'
 
@@ -91,16 +91,23 @@ export class ProxyStoreBuilder extends AbstractStoreBuilder {
   }
 
   /**
+   * @param {string} id of the proxy store
    * @return {Function} the mapper, which gives the fallback instead of an error when there is one
+   * @throws {TypeError} when the fallback has not the type of the store
    * @protected
    */
-  _mapperWithFallback() {
+  _mapperWithFallback(id) {
     const mapper = this._mapper
     const fallback = this._fallback
     if (isNull(fallback)) return mapper
+    assertType(
+      this._defaultChecker.call(null, fallback) instanceof this._type,
+      () => `ProxyStoreBuilder: \`fallback\` should be ${this._type.name}, given: ${formatType(fallback)}`
+    )
 
     const recover = error => {
-      Logger.getLogger('ProxyStore', 'hotballoon.store.ProxyStore').error('mapping failed, fallback used', error)
+      Logger.getLogger('ProxyStore', 'hotballoon.store.ProxyStore', id)
+        .error(`mapping failed in store ${id}, fallback used`, error)
       return fallback
     }
     return (...args) => {
@@ -146,7 +153,7 @@ export class ProxyStoreBuilder extends AbstractStoreBuilder {
   _buildProxyStoreConfig() {
     const id = this._uniqName()
     const data = this._store.state().data()
-    const mapper = this._mapperWithFallback()
+    const mapper = this._mapperWithFallback(id)
     const initialData = mapper(data, null)
     return new ProxyStoreConfig(
       id,

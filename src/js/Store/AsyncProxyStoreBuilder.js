@@ -56,7 +56,7 @@ export class AsyncProxyStoreBuilder extends ProxyStoreBuilder {
    */
   async _buildProxyStoreConfig() {
     const id = this._uniqName()
-    const mapper = this._mapperWithFallback()
+    const mapper = this._mapperWithFallback(id)
     /**
      * @type {?TYPE}
      */
